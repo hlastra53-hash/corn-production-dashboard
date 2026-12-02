@@ -241,17 +241,17 @@ except Exception as e:
 st.sidebar.title("🌽 Corn Production")
 st.sidebar.caption("Agusan del Sur | 2010–2025")
 
-page = st.sidebar.radio(
+navigation = st.sidebar.radio(
     "Navigation",
     [
         "Dashboard Overview",
         "Data Exploration",
         "Forecasting Analysis",
         "Anomaly Detection",
-        "Insights & Reports"
+        "Insights & Decision Support",
+        "Reports"
     ]
 )
-
 st.sidebar.markdown("---")
 st.sidebar.subheader("Data Filters")
 
