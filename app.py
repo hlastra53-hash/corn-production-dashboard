@@ -41,8 +41,115 @@ st.markdown("""
 # LOAD AND PREPARE DATA
 # =========================================================
 
+
 @st.cache_data
 def load_data():
+
+    file_path = "clean_corn_agusan_del_sur_2010_2025.csv"
+
+    # Automatically detect comma or tab delimiter
+    df = pd.read_csv(
+        file_path,
+        sep=None,
+        engine="python",
+        encoding="utf-8-sig"
+    )
+
+    # Clean column names
+    df.columns = df.columns.str.strip()
+
+    required_columns = [
+        "Province",
+        "Croptype",
+        "Year",
+        "Quarter",
+        "Production_MT"
+    ]
+
+    missing_columns = [
+        col for col in required_columns
+        if col not in df.columns
+    ]
+
+    if missing_columns:
+        raise ValueError(
+            f"Missing columns: {missing_columns}. "
+            f"Detected columns: {df.columns.tolist()}"
+        )
+
+    # Clean text columns
+    df["Province"] = df["Province"].astype(str).str.strip()
+    df["Croptype"] = df["Croptype"].astype(str).str.strip()
+
+    # Convert Year into numbers
+    df["Year"] = pd.to_numeric(
+        df["Year"], errors="coerce"
+    )
+
+    # IMPORTANT: Convert Q1, Q2, Q3, Q4 into 1, 2, 3, 4
+    df["Quarter"] = (
+        df["Quarter"]
+        .astype(str)
+        .str.strip()
+        .str.extract(r"([1-4])")[0]
+    )
+
+    df["Quarter"] = pd.to_numeric(
+        df["Quarter"], errors="coerce"
+    )
+
+    # Convert production into numbers
+    df["Production_MT"] = pd.to_numeric(
+        df["Production_MT"], errors="coerce"
+    )
+
+    # Remove invalid records
+    df = df.dropna(
+        subset=[
+            "Year",
+            "Quarter",
+            "Production_MT"
+        ]
+    ).copy()
+
+    if df.empty:
+        raise ValueError(
+            "No valid records found. Please check the CSV format."
+        )
+
+    df["Year"] = df["Year"].astype(int)
+    df["Quarter"] = df["Quarter"].astype(int)
+
+    # Standardize corn category
+    df["Croptype"] = df["Croptype"].replace({
+        "Corn": "Total Corn"
+    })
+
+    # Create quarterly date
+    quarter_month = {
+        1: 1,
+        2: 4,
+        3: 7,
+        4: 10
+    }
+
+    df["Date"] = pd.to_datetime({
+        "year": df["Year"],
+        "month": df["Quarter"].map(quarter_month),
+        "day": 1
+    })
+
+    df["Period"] = (
+        df["Year"].astype(str)
+        + " Q"
+        + df["Quarter"].astype(str)
+    )
+
+    df = df.sort_values(
+        ["Croptype", "Date"]
+    ).reset_index(drop=True)
+
+    return df
 
     file_path = "clean_corn_agusan_del_sur_2010_2025.csv"
 
