@@ -157,9 +157,17 @@ selected_crop = st.sidebar.selectbox(
     crop_options
 )
 
+df["Year"] = pd.to_numeric(df["Year"], errors="coerce")
+df = df.dropna(subset=["Year", "Quarter", "Production_MT"])
+
+if df.empty:
+    st.error("The dataset has no valid production records.")
+    st.stop()
+
+df["Year"] = df["Year"].astype(int)
+
 min_year = int(df["Year"].min())
 max_year = int(df["Year"].max())
-
 selected_years = st.sidebar.slider(
     "Select Year Range",
     min_value=min_year,
